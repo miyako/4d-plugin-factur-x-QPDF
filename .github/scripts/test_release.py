@@ -434,10 +434,10 @@ class RepositoryTests(unittest.TestCase):
     def test_publication_requires_all_existing_build_and_signing_gates(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         mac = workflow.split("\n  build-macos:\n", 1)[1]
-        self.assertIn("needs: [version, build-windows]", mac)
+        self.assertIn("needs: [version, build-windows, sign-windows, verify-signed-windows]", mac)
         self.assertIn("needs: version", workflow.split("\n  build-windows:\n", 1)[1])
         gates = [
-            "release.py preflight", "actions/download-artifact@v4",
+            "release.py preflight", "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
             "security import", "notarytool store-credentials",
             "-DCMAKE_OSX_ARCHITECTURES=arm64", "-DCMAKE_OSX_ARCHITECTURES=x86_64",
             "lipo -create", "grep -q arm64", "grep -q x86_64",
